@@ -269,10 +269,10 @@ int main(int argc, char* argv[]) {
     double tiempo_total_d2_seg = chrono::duration<double>(fin_d2 - inicio_d2).count();
     size_t memoria_final_bytes = calcular_memoria_arbol(raiz);
 
-    cout << "K = " << max_claves << ", REP = " << repeticiones << " (busqueda omitida)\n";
+    
     cout << "Tiempo de construccion: " << tiempo_construccion_seg << " s\n";
-    cout << "Tiempo de insercion (D2): " << tiempo_insercion_d2_seg  << " s (Ins ok: " << inserciones_exitosas << ")\n";
-    cout << "Tiempo de eliminacion (D2): " << tiempo_eliminacion_d2_seg<< " s (Del ok: " << eliminaciones_exitosas << ", Del fallo: " << eliminaciones_fallidas << ")\n";
+    cout << "Tiempo de insercion (D2): " << tiempo_insercion_d2_seg  << "  inserciones: " << inserciones_exitosas << ")\n";
+    cout << "Tiempo de eliminacion (D2): " << tiempo_eliminacion_d2_seg<< "  eliminacion: " << eliminaciones_exitosas << ", Del fallo: " << eliminaciones_fallidas << ")\n";
     cout << "Tiempo total ins/del (D2): " << tiempo_total_d2_seg << " s\n";
     cout << "Cantidad final de palabras: " << total_palabras << "\n";
     cout << "Memoria tras construccion: " << memoria_tras_construccion_bytes << " bytes\n";
