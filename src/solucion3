@@ -273,11 +273,11 @@ int main(int argc, char* argv[]) {
     cout << "Tiempo de construccion: " << tiempo_construccion_seg << " s\n";
     cout << "Tiempo de insercion (D2): " << tiempo_insercion_d2_seg  << "  inserciones: " << inserciones_exitosas << ")\n";
     cout << "Tiempo de eliminacion (D2): " << tiempo_eliminacion_d2_seg<< "  eliminacion: " << eliminaciones_exitosas << ", Del fallo: " << eliminaciones_fallidas << ")\n";
-    cout << "Tiempo total ins/del (D2): " << tiempo_total_d2_seg << " s\n";
+    cout << "Tiempo total inserciones e eliminiacion (D2): " << tiempo_total_d2_seg << " s\n";
     cout << "Cantidad final de palabras: " << total_palabras << "\n";
-    cout << "Memoria tras construccion: " << memoria_tras_construccion_bytes << " bytes\n";
-    cout << "Memoria final aprox: " << memoria_final_bytes << " bytes\n";
-    cout << "Pico de memoria aprox: " << memoria_bytes << " bytes\n";
+    cout << "Memoria construccion: " << memoria_tras_construccion_bytes << " bytes\n";
+    cout << "Memoria final : " << memoria_final_bytes << " bytes\n";
+    cout << " memoria : " << memoria_bytes << " bytes\n";
 
     liberar_arbol(raiz);
     return 0;
