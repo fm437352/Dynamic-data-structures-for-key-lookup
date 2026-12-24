@@ -381,8 +381,8 @@ int main(int argc, char* argv[]) {
 
     cout << "Tiempo de construccion: " << tiempo_construccion_seg << " s\n";
     cout << "Tiempo de busqueda: " << tiempo_busqueda_seg << " s (exitosas: " << busquedas_exitosas << ", fallidas: " << busquedas_fallidas << ")\n";
-    cout << "Tiempo de insercion: " << tiempo_insercion_d2_seg  << "  inserciones: " << inserciones_exitosas << ")\n";
-    cout << "Tiempo de eliminacion: " << tiempo_eliminacion_d2_seg<< "  eliminacion: " << eliminaciones_exitosas << ", fallidas: " << eliminaciones_fallidas << ")\n";
+    cout << "Tiempo de insercion: " << tiempo_insercion_d2_seg  << " s (exitosas: " << inserciones_exitosas << ")\n";
+    cout << "Tiempo de eliminacion: " << tiempo_eliminacion_d2_seg<< " s (exitosas: " << eliminaciones_exitosas << ", fallidas: " << eliminaciones_fallidas << ")\n";
     cout << "Cantidad final de palabras: " << total_palabras << "\n";
     cout << "Memoria construccion: " << memoria_tras_construccion_bytes << " bytes\n";
     cout << "Memoria final : " << memoria_final_bytes << " bytes\n";
