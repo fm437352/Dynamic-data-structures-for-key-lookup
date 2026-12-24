@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <chrono>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <iostream>
@@ -27,7 +28,7 @@ uchar* duplicar_clave(const string& texto) {
 }
 
 size_t calcular_bytes_nodo(const NodoArbolKario* nodo) {
-    size_t total = sizeof(NodoArbolKario) +nodo->claves.capacity() * sizeof(uchar*) +nodo->hijos.capacity() * sizeof(NodoArbolKario*);
+    size_t total = sizeof(NodoArbolKario) + nodo->claves.capacity() * sizeof(uchar*) + nodo->hijos.capacity() * sizeof(NodoArbolKario*);
     for (const uchar* clave : nodo->claves) {
         total += std::strlen(reinterpret_cast<const char*>(clave)) + 1;
     }
@@ -57,7 +58,7 @@ void liberar_arbol(NodoArbolKario* nodo) {
 
 // Inserción en árbol K-ario con división simple cuando un nodo supera max_claves.
 // Retorna true si se insertó una clave nueva; false si ya existía.
-bool insertar_en_subarbol(NodoArbolKario*& nodo, uchar* clave, int max_claves,NodoArbolKario*& subarbol_derecho_promovido, uchar*& clave_promovida) {
+bool insertar_en_subarbol(NodoArbolKario*& nodo, uchar* clave, int max_claves, NodoArbolKario*& subarbol_derecho_promovido, uchar*& clave_promovida) {
     subarbol_derecho_promovido = nullptr;
     clave_promovida = nullptr;
 
@@ -172,6 +173,74 @@ bool eliminar_clave(NodoArbolKario* nodo, const uchar* clave_objetivo, bool& fue
     return false;
 }
 
+// direccion: 0 = descendente, 1 = prioriza izquierda en el primer paso, 2 = prioriza derecha.
+bool search_dirigida(NodoArbolKario*& P, const uchar* x, int direccion) {
+    // Si no hay nodo inicial o la clave es nula, no se puede buscar.
+    if (P == nullptr || x == nullptr) {
+        return false;
+    }
+
+    NodoArbolKario* actual = P;
+    NodoArbolKario* ultimo_valido = P; 
+    bool primer_paso = true;           
+
+    while (actual != nullptr) {
+        ultimo_valido = actual;
+
+        auto pos_clave = std::lower_bound(
+            actual->claves.begin(), actual->claves.end(), x,
+            [](const uchar* a, const uchar* b) { return comparar_cadenas(a, b) < 0; });
+        size_t indice = static_cast<size_t>(std::distance(actual->claves.begin(), pos_clave));
+
+        if (indice < actual->claves.size() && comparar_cadenas(actual->claves[indice], x) == 0) {
+            P = actual;
+            return true;
+        }
+
+        // Elige el siguiente hijo según la dirección.
+        NodoArbolKario* siguiente = nullptr;
+        if (primer_paso && direccion == 1) {
+            siguiente = (!actual->hijos.empty() && actual->hijos.front() != nullptr)
+                            ? actual->hijos.front()
+                            : (indice < actual->hijos.size() ? actual->hijos[indice] : nullptr);
+            primer_paso = false;
+        } else if (primer_paso && direccion == 2) {
+            size_t idx_der = actual->claves.size();
+            siguiente = (idx_der < actual->hijos.size() && actual->hijos[idx_der] != nullptr)
+                            ? actual->hijos[idx_der]
+                            : (indice < actual->hijos.size() ? actual->hijos[indice] : nullptr);
+            primer_paso = false;
+        } else {
+            siguiente = (indice < actual->hijos.size()) ? actual->hijos[indice] : nullptr;
+            primer_paso = false;
+        }
+
+        if (siguiente == nullptr) {
+            break;
+        }
+        actual = siguiente;
+    }
+
+    // No se encontró x y deja P en el utimos nodo visitado.
+    P = ultimo_valido;
+    return false;
+}
+
+// Intenta primero desde P y si falla rescata desde raiz en modo descendente (0).
+bool search(NodoArbolKario*& P, const uchar* x, int direccion, NodoArbolKario* raiz = nullptr) {
+    if (search_dirigida(P, x, direccion)) {
+        return true;
+    }
+    if (raiz != nullptr && P != raiz) {
+        NodoArbolKario* desde_raiz = raiz;
+        if (search_dirigida(desde_raiz, x, 0)) {
+            P = desde_raiz;
+            return true;
+        }
+    }
+    return false;
+}
+
 int main(int argc, char* argv[]) {
     if (argc < 3) {
         cerr << "Uso: " << argv[0] << " <K> <REP>" << endl;
@@ -179,7 +248,7 @@ int main(int argc, char* argv[]) {
     }
 
     int max_claves = std::stoi(argv[1]);
-    int repeticiones = std::stoi(argv[2]); // Recibido por compatibilidad con el CLI; búsqueda omitida
+    int repeticiones = std::stoi(argv[2]);
     if (max_claves < 1) {
         cerr << "K debe ser >= 1" << endl;
         return 1;
@@ -213,6 +282,50 @@ int main(int argc, char* argv[]) {
     auto fin_construccion = chrono::high_resolution_clock::now();
     double tiempo_construccion_seg = chrono::duration<double>(fin_construccion - inicio_construccion).count();
     size_t memoria_tras_construccion_bytes = calcular_memoria_arbol(raiz);
+
+    // Búsqueda
+    vector<string> muestra_d1;
+    ifstream archivoD1_busqueda("Datos/D1.txt");
+    string palabra_busqueda;
+    while (archivoD1_busqueda >> palabra_busqueda) {
+        muestra_d1.push_back(palabra_busqueda);
+    }
+    archivoD1_busqueda.close();
+
+    long long busquedas_exitosas = 0;
+    long long busquedas_fallidas = 0;
+    double tiempo_busqueda_seg = 0.0;
+
+    if (!muestra_d1.empty() && repeticiones > 0 && raiz != nullptr) {
+        std::srand(42);
+
+        vector<uchar*> consultas;
+        consultas.reserve(static_cast<size_t>(repeticiones));
+        for (int i = 0; i < repeticiones; ++i) {
+            size_t idx = static_cast<size_t>(std::rand()) % muestra_d1.size();
+            consultas.push_back(duplicar_clave(muestra_d1[idx]));
+        }
+
+        NodoArbolKario* P = raiz;
+        auto inicio_busqueda = chrono::high_resolution_clock::now();
+        for (int i = 0; i < repeticiones; ++i) {
+            int dir = (i % 2 == 0) ? 1 : 2;
+            if (search(P, consultas[i], dir, raiz)) {
+                busquedas_exitosas++;
+            } else {
+                busquedas_fallidas++;
+            }
+            if (P == nullptr) { 
+                P = raiz;
+            }
+        }
+        auto fin_busqueda = chrono::high_resolution_clock::now();
+        tiempo_busqueda_seg = chrono::duration<double>(fin_busqueda - inicio_busqueda).count();
+
+        for (uchar* c : consultas) {
+            delete[] c;
+        }
+    }
 
     // 2. Inserción y eliminación D2.txt
     auto inicio_d2 = chrono::high_resolution_clock::now();
@@ -269,8 +382,8 @@ int main(int argc, char* argv[]) {
     double tiempo_total_d2_seg = chrono::duration<double>(fin_d2 - inicio_d2).count();
     size_t memoria_final_bytes = calcular_memoria_arbol(raiz);
 
-    
     cout << "Tiempo de construccion: " << tiempo_construccion_seg << " s\n";
+    cout << "Tiempo de busqueda: " << tiempo_busqueda_seg << " s (exitosas: " << busquedas_exitosas << ", fallidas: " << busquedas_fallidas << ")\n";
     cout << "Tiempo de insercion (D2): " << tiempo_insercion_d2_seg  << "  inserciones: " << inserciones_exitosas << ")\n";
     cout << "Tiempo de eliminacion (D2): " << tiempo_eliminacion_d2_seg<< "  eliminacion: " << eliminaciones_exitosas << ", Del fallo: " << eliminaciones_fallidas << ")\n";
     cout << "Tiempo total inserciones e eliminiacion (D2): " << tiempo_total_d2_seg << " s\n";
