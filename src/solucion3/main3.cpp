@@ -328,7 +328,6 @@ int main(int argc, char* argv[]) {
     }
 
     // 2. Inserción y eliminación D2.txt
-    auto inicio_d2 = chrono::high_resolution_clock::now();
     double tiempo_insercion_d2_seg = 0.0;
     double tiempo_eliminacion_d2_seg = 0.0;
     long long inserciones_exitosas = 0;
@@ -378,15 +377,12 @@ int main(int argc, char* argv[]) {
     }
     archivoD2.close();
 
-    auto fin_d2 = chrono::high_resolution_clock::now();
-    double tiempo_total_d2_seg = chrono::duration<double>(fin_d2 - inicio_d2).count();
     size_t memoria_final_bytes = calcular_memoria_arbol(raiz);
 
     cout << "Tiempo de construccion: " << tiempo_construccion_seg << " s\n";
     cout << "Tiempo de busqueda: " << tiempo_busqueda_seg << " s (exitosas: " << busquedas_exitosas << ", fallidas: " << busquedas_fallidas << ")\n";
-    cout << "Tiempo de insercion (D2): " << tiempo_insercion_d2_seg  << "  inserciones: " << inserciones_exitosas << ")\n";
-    cout << "Tiempo de eliminacion (D2): " << tiempo_eliminacion_d2_seg<< "  eliminacion: " << eliminaciones_exitosas << ", Del fallo: " << eliminaciones_fallidas << ")\n";
-    cout << "Tiempo total inserciones e eliminiacion (D2): " << tiempo_total_d2_seg << " s\n";
+    cout << "Tiempo de insercion: " << tiempo_insercion_d2_seg  << "  inserciones: " << inserciones_exitosas << ")\n";
+    cout << "Tiempo de eliminacion: " << tiempo_eliminacion_d2_seg<< "  eliminacion: " << eliminaciones_exitosas << ", fallidas: " << eliminaciones_fallidas << ")\n";
     cout << "Cantidad final de palabras: " << total_palabras << "\n";
     cout << "Memoria construccion: " << memoria_tras_construccion_bytes << " bytes\n";
     cout << "Memoria final : " << memoria_final_bytes << " bytes\n";
